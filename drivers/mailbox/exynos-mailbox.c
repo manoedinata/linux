@@ -43,6 +43,7 @@
  *			interrupts.
  * @num_chans:		number of channels the mailbox can support (hardware
  *			capability).
+ * @pclk_optional:	the clock is not described (left running by firmware).
  */
 struct exynos_mbox_driver_data {
 	u32 intgr;
@@ -50,6 +51,7 @@ struct exynos_mbox_driver_data {
 	u32 intmr;
 	u32 intmr_mask;
 	int num_chans;
+	bool pclk_optional;
 };
 
 /**
@@ -70,6 +72,16 @@ static const struct exynos_mbox_driver_data exynos850_mbox_data = {
 	.intmr = EXYNOS850_MBOX_INTMR1,
 	.intmr_mask = EXYNOS850_MBOX_INTMR1_MASK,
 	.num_chans = EXYNOS850_MBOX_CHAN_COUNT,
+};
+
+/* Same AP2APM register layout as Exynos850. */
+static const struct exynos_mbox_driver_data exynos9610_mbox_data = {
+	.intgr = EXYNOS850_MBOX_INTGR0,
+	.intgr_shift = 16,
+	.intmr = EXYNOS850_MBOX_INTMR1,
+	.intmr_mask = EXYNOS850_MBOX_INTMR1_MASK,
+	.num_chans = EXYNOS850_MBOX_CHAN_COUNT,
+	.pclk_optional = true,
 };
 
 static const struct exynos_mbox_driver_data exynos_gs101_mbox_data = {
@@ -136,6 +148,10 @@ static const struct of_device_id exynos_mbox_match[] = {
 		.compatible = "samsung,exynos850-mbox",
 		.data = &exynos850_mbox_data
 	},
+	{
+		.compatible = "samsung,exynos9610-mbox",
+		.data = &exynos9610_mbox_data
+	},
 	{},
 };
 MODULE_DEVICE_TABLE(of, exynos_mbox_match);
@@ -169,7 +185,10 @@ static int exynos_mbox_probe(struct platform_device *pdev)
 	if (IS_ERR(exynos_mbox->regs))
 		return PTR_ERR(exynos_mbox->regs);
 
-	pclk = devm_clk_get_enabled(dev, "pclk");
+	if (data->pclk_optional)
+		pclk = devm_clk_get_optional_enabled(dev, "pclk");
+	else
+		pclk = devm_clk_get_enabled(dev, "pclk");
 	if (IS_ERR(pclk))
 		return dev_err_probe(dev, PTR_ERR(pclk),
 				     "Failed to enable clock.\n");
