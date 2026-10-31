@@ -3,12 +3,13 @@
  * Samsung Exynos 9610 / 9611 SoC device tree source
  *
  * Early bring-up: CPUs, GIC, timer, PMU (reboot, reboot mode), the CPUCL0
- * watchdog (on the fixed 26 MHz OSCCLK) and USB with the CMU_TOP/CMU_USB
- * clocks it needs.
+ * watchdog (on the fixed 26 MHz OSCCLK), USB, UFS and the PERI I2C, with
+ * the CMU_TOP/USB/FSYS/PERI clocks they need.
  */
 
 #include <dt-bindings/clock/samsung,exynos9610-cmu.h>
 #include <dt-bindings/interrupt-controller/arm-gic.h>
+#include "exynos-pinctrl.h"
 
 / {
 	compatible = "samsung,exynos9610";
@@ -18,6 +19,8 @@
 	interrupt-parent = <&gic>;
 
 	aliases {
+		pinctrl0 = &pinctrl_alive;
+		pinctrl3 = &pinctrl_fsys;
 		pinctrl4 = &pinctrl_top;
 	};
 
@@ -168,6 +171,17 @@
 			reg = <0x10000000 0x100>;
 		};
 
+		cmu_peri: clock-controller@10030000 {
+			compatible = "samsung,exynos9610-cmu-peri";
+			reg = <0x10030000 0x8000>;
+			#clock-cells = <1>;
+
+			clocks = <&oscclk>, <&cmu_top CLK_CLKCMU_PERI_BUS>,
+				 <&cmu_top CLK_CLKCMU_PERI_IP>,
+				 <&cmu_top CLK_CLKCMU_PERI_UART>;
+			clock-names = "oscclk", "bus", "ip", "uart";
+		};
+
 		watchdog_cl0: watchdog@10050000 {
 			compatible = "samsung,exynos7-wdt";
 			reg = <0x10050000 0x100>;
@@ -252,6 +266,40 @@
 			reg = <0x13410000 0x1020>;
 		};
 
+		pinctrl_fsys: pinctrl@13490000 {
+			compatible = "samsung,exynos9610-pinctrl";
+			reg = <0x13490000 0x1000>;
+			clocks = <&cmu_fsys CLK_GOUT_BLK_FSYS_UID_GPIO_FSYS_IPCLKPORT_PCLK>;
+			clock-names = "pclk";
+
+			gpf0: gpf0-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+			};
+
+			gpf1: gpf1-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+			};
+
+			gpf2: gpf2-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+			};
+
+			ufs_rst_n: ufs-rst-n-pins {
+				samsung,pins = "gpf0-1";
+				samsung,pin-function = <EXYNOS_PIN_FUNC_3>;
+				samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+			};
+
+			ufs_refclk_out: ufs-refclk-out-pins {
+				samsung,pins = "gpf0-0";
+				samsung,pin-function = <EXYNOS_PIN_FUNC_3>;
+				samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+			};
+		};
+
 		ufs_0_phy: phy@13524000 {
 			compatible = "samsung,exynos9610-ufs-phy";
 			reg = <0x13524000 0x800>;
@@ -276,9 +324,80 @@
 			freq-table-hz = <0 0>, <0 0>, <0 0>;
 			phys = <&ufs_0_phy>;
 			phy-names = "ufs-phy";
+			pinctrl-names = "default";
+			pinctrl-0 = <&ufs_rst_n>, <&ufs_refclk_out>;
 			samsung,sysreg = <&sysreg_fsys 0x1010>;
 			dma-coherent;
 			status = "disabled";
+		};
+
+		pinctrl_alive: pinctrl@11850000 {
+			compatible = "samsung,exynos9610-pinctrl";
+			reg = <0x11850000 0x1000>;
+
+			wakeup-interrupt-controller {
+				compatible = "samsung,exynos9610-wakeup-eint",
+					     "samsung,exynos850-wakeup-eint",
+					     "samsung,exynos7-wakeup-eint";
+			};
+
+			etc0: etc0-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+			};
+
+			gpa0: gpa0-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+
+				interrupt-controller;
+				#interrupt-cells = <2>;
+				interrupts = <GIC_SPI 0 IRQ_TYPE_LEVEL_HIGH>,
+					     <GIC_SPI 1 IRQ_TYPE_LEVEL_HIGH>,
+					     <GIC_SPI 2 IRQ_TYPE_LEVEL_HIGH>,
+					     <GIC_SPI 3 IRQ_TYPE_LEVEL_HIGH>,
+					     <GIC_SPI 4 IRQ_TYPE_LEVEL_HIGH>,
+					     <GIC_SPI 5 IRQ_TYPE_LEVEL_HIGH>,
+					     <GIC_SPI 6 IRQ_TYPE_LEVEL_HIGH>,
+					     <GIC_SPI 7 IRQ_TYPE_LEVEL_HIGH>;
+			};
+
+			gpa1: gpa1-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+
+				interrupt-controller;
+				#interrupt-cells = <2>;
+				interrupts = <GIC_SPI 8 IRQ_TYPE_LEVEL_HIGH>,
+					     <GIC_SPI 9 IRQ_TYPE_LEVEL_HIGH>,
+					     <GIC_SPI 10 IRQ_TYPE_LEVEL_HIGH>,
+					     <GIC_SPI 11 IRQ_TYPE_LEVEL_HIGH>,
+					     <GIC_SPI 12 IRQ_TYPE_LEVEL_HIGH>,
+					     <GIC_SPI 13 IRQ_TYPE_LEVEL_HIGH>,
+					     <GIC_SPI 14 IRQ_TYPE_LEVEL_HIGH>,
+					     <GIC_SPI 15 IRQ_TYPE_LEVEL_HIGH>;
+			};
+
+			gpa2: gpa2-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+
+				interrupt-controller;
+				#interrupt-cells = <2>;
+				interrupts = <GIC_SPI 16 IRQ_TYPE_LEVEL_HIGH>,
+					     <GIC_SPI 17 IRQ_TYPE_LEVEL_HIGH>,
+					     <GIC_SPI 18 IRQ_TYPE_LEVEL_HIGH>,
+					     <GIC_SPI 19 IRQ_TYPE_LEVEL_HIGH>,
+					     <GIC_SPI 20 IRQ_TYPE_LEVEL_HIGH>,
+					     <GIC_SPI 21 IRQ_TYPE_LEVEL_HIGH>,
+					     <GIC_SPI 22 IRQ_TYPE_LEVEL_HIGH>,
+					     <GIC_SPI 23 IRQ_TYPE_LEVEL_HIGH>;
+			};
+
+			gpq0: gpq0-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+			};
 		};
 
 		pmu_system_controller: system-controller@11860000 {
@@ -308,6 +427,19 @@
 				mode-upload = <0x12345672>;
 				mode-recovery = <0x12345674>;
 			};
+		};
+
+		i2c_1: i2c@13840000 {
+			compatible = "samsung,s3c2440-i2c";
+			reg = <0x13840000 0x100>;
+			interrupts = <GIC_SPI 248 IRQ_TYPE_LEVEL_HIGH>;
+			clocks = <&cmu_peri CLK_GOUT_BLK_PERI_UID_I2C_1_IPCLKPORT_PCLK>;
+			clock-names = "i2c";
+			pinctrl-names = "default";
+			pinctrl-0 = <&i2c1_bus>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "disabled";
 		};
 
 		pinctrl_top: pinctrl@139b0000 {
@@ -367,6 +499,13 @@
 			gpg4: gpg4-gpio-bank {
 				gpio-controller;
 				#gpio-cells = <2>;
+			};
+
+			i2c1_bus: i2c1-bus-pins {
+				samsung,pins = "gpp0-3", "gpp0-2";
+				samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
+				samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+				samsung,pin-drv = <0>;
 			};
 		};
 

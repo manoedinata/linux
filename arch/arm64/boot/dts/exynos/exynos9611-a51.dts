@@ -9,6 +9,7 @@
 
 /dts-v1/;
 #include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/input/linux-event-codes.h>
 #include "exynos9610.dtsi"
 
 / {
@@ -17,21 +18,32 @@
 	chassis-type = "handset";
 
 	aliases {
-		i2c1 = &i2c_if_pmic;
+		i2c1 = &i2c_1;
 	};
 
-	/*
-	 * i2c_1 (s3c2440-i2c @0x13840000) bit-banged until there is a PERI
-	 * clock driver: SM5713 IF-PMIC (charger/fuel gauge @0x49, MUIC @0x25,
-	 * USB-PD).
-	 */
-	i2c_if_pmic: i2c-1 {
-		compatible = "i2c-gpio";
-		sda-gpios = <&gpp0 2 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
-		scl-gpios = <&gpp0 3 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
-		i2c-gpio,delay-us = <5>;
-		#address-cells = <1>;
-		#size-cells = <0>;
+	gpio-keys {
+		compatible = "gpio-keys";
+		pinctrl-names = "default";
+		pinctrl-0 = <&key_voldown>, <&key_volup>, <&key_power>;
+
+		key-power {
+			label = "Power";
+			linux,code = <KEY_POWER>;
+			gpios = <&gpa1 7 GPIO_ACTIVE_LOW>;
+			wakeup-source;
+		};
+
+		key-volume-down {
+			label = "Volume Down";
+			linux,code = <KEY_VOLUMEDOWN>;
+			gpios = <&gpa1 6 GPIO_ACTIVE_LOW>;
+		};
+
+		key-volume-up {
+			label = "Volume Up";
+			linux,code = <KEY_VOLUMEUP>;
+			gpios = <&gpa1 5 GPIO_ACTIVE_LOW>;
+		};
 	};
 
 	chosen {
@@ -217,6 +229,32 @@
 				regulator-always-on;
 			};
 		};
+	};
+};
+
+/* SM5713 IF-PMIC: charger/fuel gauge @0x49, MUIC @0x25, USB-PD */
+&i2c_1 {
+	samsung,i2c-max-bus-freq = <400000>;
+	status = "okay";
+};
+
+&pinctrl_alive {
+	key_voldown: key-voldown-pins {
+		samsung,pins = "gpa1-6";
+		samsung,pin-function = <EXYNOS_PIN_FUNC_EINT>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+	};
+
+	key_volup: key-volup-pins {
+		samsung,pins = "gpa1-5";
+		samsung,pin-function = <EXYNOS_PIN_FUNC_EINT>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+	};
+
+	key_power: key-power-pins {
+		samsung,pins = "gpa1-7";
+		samsung,pin-function = <EXYNOS_PIN_FUNC_EINT>;
+		samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
 	};
 };
 
