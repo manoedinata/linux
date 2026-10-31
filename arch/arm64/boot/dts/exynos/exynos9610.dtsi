@@ -429,6 +429,19 @@
 			};
 		};
 
+		i2c_0: i2c@13830000 {
+			compatible = "samsung,s3c2440-i2c";
+			reg = <0x13830000 0x100>;
+			interrupts = <GIC_SPI 247 IRQ_TYPE_LEVEL_HIGH>;
+			clocks = <&cmu_peri CLK_GOUT_BLK_PERI_UID_I2C_0_IPCLKPORT_PCLK>;
+			clock-names = "i2c";
+			pinctrl-names = "default";
+			pinctrl-0 = <&i2c0_bus>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "disabled";
+		};
+
 		i2c_1: i2c@13840000 {
 			compatible = "samsung,s3c2440-i2c";
 			reg = <0x13840000 0x100>;
@@ -437,6 +450,71 @@
 			clock-names = "i2c";
 			pinctrl-names = "default";
 			pinctrl-0 = <&i2c1_bus>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "disabled";
+		};
+
+		i2c_2: i2c@13850000 {
+			compatible = "samsung,s3c2440-i2c";
+			reg = <0x13850000 0x100>;
+			interrupts = <GIC_SPI 249 IRQ_TYPE_LEVEL_HIGH>;
+			clocks = <&cmu_peri CLK_GOUT_BLK_PERI_UID_I2C_2_IPCLKPORT_PCLK>;
+			clock-names = "i2c";
+			pinctrl-names = "default";
+			pinctrl-0 = <&i2c2_bus>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "disabled";
+		};
+
+		i2c_3: i2c@13860000 {
+			compatible = "samsung,s3c2440-i2c";
+			reg = <0x13860000 0x100>;
+			interrupts = <GIC_SPI 250 IRQ_TYPE_LEVEL_HIGH>;
+			clocks = <&cmu_peri CLK_GOUT_BLK_PERI_UID_I2C_3_IPCLKPORT_PCLK>;
+			clock-names = "i2c";
+			pinctrl-names = "default";
+			pinctrl-0 = <&i2c3_bus>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "disabled";
+		};
+
+		i2c_4: i2c@13870000 {
+			compatible = "samsung,s3c2440-i2c";
+			reg = <0x13870000 0x100>;
+			interrupts = <GIC_SPI 251 IRQ_TYPE_LEVEL_HIGH>;
+			clocks = <&cmu_peri CLK_GOUT_BLK_PERI_UID_I2C_4_IPCLKPORT_PCLK>;
+			clock-names = "i2c";
+			pinctrl-names = "default";
+			pinctrl-0 = <&i2c4_bus>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "disabled";
+		};
+
+		i2c_5: i2c@13880000 {
+			compatible = "samsung,s3c2440-i2c";
+			reg = <0x13880000 0x100>;
+			interrupts = <GIC_SPI 252 IRQ_TYPE_LEVEL_HIGH>;
+			clocks = <&cmu_peri CLK_GOUT_BLK_PERI_UID_I2C_5_IPCLKPORT_PCLK>;
+			clock-names = "i2c";
+			pinctrl-names = "default";
+			pinctrl-0 = <&i2c5_bus>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "disabled";
+		};
+
+		i2c_6: i2c@13890000 {
+			compatible = "samsung,s3c2440-i2c";
+			reg = <0x13890000 0x100>;
+			interrupts = <GIC_SPI 253 IRQ_TYPE_LEVEL_HIGH>;
+			clocks = <&cmu_peri CLK_GOUT_BLK_PERI_UID_I2C_6_IPCLKPORT_PCLK>;
+			clock-names = "i2c";
+			pinctrl-names = "default";
+			pinctrl-0 = <&i2c6_bus>;
 			#address-cells = <1>;
 			#size-cells = <0>;
 			status = "disabled";
@@ -501,8 +579,50 @@
 				#gpio-cells = <2>;
 			};
 
+			i2c0_bus: i2c0-bus-pins {
+				samsung,pins = "gpp0-1", "gpp0-0";
+				samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
+				samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+				samsung,pin-drv = <0>;
+			};
+
 			i2c1_bus: i2c1-bus-pins {
 				samsung,pins = "gpp0-3", "gpp0-2";
+				samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
+				samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+				samsung,pin-drv = <0>;
+			};
+
+			i2c2_bus: i2c2-bus-pins {
+				samsung,pins = "gpp0-5", "gpp0-4";
+				samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
+				samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+				samsung,pin-drv = <0>;
+			};
+
+			i2c3_bus: i2c3-bus-pins {
+				samsung,pins = "gpp0-7", "gpp0-6";
+				samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
+				samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+				samsung,pin-drv = <0>;
+			};
+
+			i2c4_bus: i2c4-bus-pins {
+				samsung,pins = "gpp1-1", "gpp1-0";
+				samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
+				samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+				samsung,pin-drv = <0>;
+			};
+
+			i2c5_bus: i2c5-bus-pins {
+				samsung,pins = "gpp1-3", "gpp1-2";
+				samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
+				samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+				samsung,pin-drv = <0>;
+			};
+
+			i2c6_bus: i2c6-bus-pins {
+				samsung,pins = "gpp1-5", "gpp1-4";
 				samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
 				samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
 				samsung,pin-drv = <0>;

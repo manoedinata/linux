@@ -18,7 +18,10 @@
 	chassis-type = "handset";
 
 	aliases {
+		i2c0 = &i2c_0;
 		i2c1 = &i2c_1;
+		i2c3 = &i2c_3;
+		i2c4 = &i2c_4;
 	};
 
 	gpio-keys {
@@ -232,11 +235,30 @@
 	};
 };
 
-/* SM5713 IF-PMIC: charger/fuel gauge @0x49, MUIC @0x25, USB-PD */
+/* SM5713 USB-PD @0x33 */
+&i2c_0 {
+	samsung,i2c-max-bus-freq = <400000>;
+	status = "okay";
+};
+
+/* SM5713 IF-PMIC: charger/fuel gauge @0x49, MUIC @0x25 */
 &i2c_1 {
 	samsung,i2c-max-bus-freq = <400000>;
 	status = "okay";
 };
+
+/* S2MPB03 camera PMIC @0x56 */
+&i2c_3 {
+	/* 100 kHz default, as downstream */
+	status = "okay";
+};
+
+/* Melfas MSS100 touchscreen @0x48 */
+&i2c_4 {
+	samsung,i2c-max-bus-freq = <400000>;
+	status = "okay";
+};
+
 
 &pinctrl_alive {
 	key_voldown: key-voldown-pins {
