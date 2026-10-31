@@ -20,6 +20,7 @@
 
 	aliases {
 		pinctrl0 = &pinctrl_alive;
+		pinctrl1 = &pinctrl_cmgp;
 		pinctrl3 = &pinctrl_fsys;
 		pinctrl4 = &pinctrl_top;
 	};
@@ -131,6 +132,26 @@
 		#clock-cells = <0>;
 		clock-frequency = <26000000>;
 		clock-output-names = "oscclk";
+	};
+
+	/*
+	 * Inputs of CMU_CMGP from CMU_APM. CMU_APM belongs to the APM firmware,
+	 * so Linux does not register it; the rates are what the hardware runs
+	 * (TOP pll_shared0_div4 / 2 through the APM bus mux/div, read on the
+	 * device) and the CAL-IF RCO rate.
+	 */
+	clkcmu_cmgp_bus: clock-cmgp-bus {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <199875000>;
+		clock-output-names = "clkcmu_cmgp_bus";
+	};
+
+	oscclk_rco_cmgp: clock-oscclk-rco-cmgp {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <30000000>;
+		clock-output-names = "oscclk_rco_cmgp";
 	};
 
 	firmware {
@@ -395,6 +416,226 @@
 			};
 
 			gpq0: gpq0-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+			};
+		};
+
+		cmu_cmgp: clock-controller@11c00000 {
+			compatible = "samsung,exynos9610-cmu-cmgp";
+			reg = <0x11c00000 0x8000>;
+			#clock-cells = <1>;
+
+			clocks = <&oscclk>, <&clkcmu_cmgp_bus>, <&oscclk_rco_cmgp>;
+			clock-names = "oscclk", "bus", "rco";
+		};
+
+		/*
+		 * The downstream DT names no wakeup IRQ for gpm4/5/10/11/15/20/21/
+		 * 23-25, so they have no interrupts here.
+		 */
+		pinctrl_cmgp: pinctrl@11c20000 {
+			compatible = "samsung,exynos9610-pinctrl";
+			reg = <0x11c20000 0x1000>;
+			clocks = <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_GPIO_CMGP_IPCLKPORT_PCLK>;
+			clock-names = "pclk";
+
+			wakeup-interrupt-controller {
+				compatible = "samsung,exynos9610-wakeup-eint",
+					     "samsung,exynos850-wakeup-eint",
+					     "samsung,exynos7-wakeup-eint";
+			};
+
+			gpm0: gpm0-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+
+				interrupt-controller;
+				#interrupt-cells = <2>;
+				interrupts = <GIC_SPI 142 IRQ_TYPE_LEVEL_HIGH>;
+			};
+
+			gpm1: gpm1-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+
+				interrupt-controller;
+				#interrupt-cells = <2>;
+				interrupts = <GIC_SPI 143 IRQ_TYPE_LEVEL_HIGH>;
+			};
+
+			gpm2: gpm2-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+
+				interrupt-controller;
+				#interrupt-cells = <2>;
+				interrupts = <GIC_SPI 144 IRQ_TYPE_LEVEL_HIGH>;
+			};
+
+			gpm3: gpm3-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+
+				interrupt-controller;
+				#interrupt-cells = <2>;
+				interrupts = <GIC_SPI 145 IRQ_TYPE_LEVEL_HIGH>;
+			};
+
+			gpm4: gpm4-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+			};
+
+			gpm5: gpm5-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+			};
+
+			gpm6: gpm6-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+
+				interrupt-controller;
+				#interrupt-cells = <2>;
+				interrupts = <GIC_SPI 160 IRQ_TYPE_LEVEL_HIGH>;
+			};
+
+			gpm7: gpm7-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+
+				interrupt-controller;
+				#interrupt-cells = <2>;
+				interrupts = <GIC_SPI 161 IRQ_TYPE_LEVEL_HIGH>;
+			};
+
+			gpm8: gpm8-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+
+				interrupt-controller;
+				#interrupt-cells = <2>;
+				interrupts = <GIC_SPI 162 IRQ_TYPE_LEVEL_HIGH>;
+			};
+
+			gpm9: gpm9-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+
+				interrupt-controller;
+				#interrupt-cells = <2>;
+				interrupts = <GIC_SPI 170 IRQ_TYPE_LEVEL_HIGH>;
+			};
+
+			gpm10: gpm10-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+			};
+
+			gpm11: gpm11-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+			};
+
+			gpm12: gpm12-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+
+				interrupt-controller;
+				#interrupt-cells = <2>;
+				interrupts = <GIC_SPI 173 IRQ_TYPE_LEVEL_HIGH>;
+			};
+
+			gpm13: gpm13-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+
+				interrupt-controller;
+				#interrupt-cells = <2>;
+				interrupts = <GIC_SPI 174 IRQ_TYPE_LEVEL_HIGH>;
+			};
+
+			gpm14: gpm14-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+
+				interrupt-controller;
+				#interrupt-cells = <2>;
+				interrupts = <GIC_SPI 185 IRQ_TYPE_LEVEL_HIGH>;
+			};
+
+			gpm15: gpm15-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+			};
+
+			gpm16: gpm16-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+
+				interrupt-controller;
+				#interrupt-cells = <2>;
+				interrupts = <GIC_SPI 197 IRQ_TYPE_LEVEL_HIGH>;
+			};
+
+			gpm17: gpm17-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+
+				interrupt-controller;
+				#interrupt-cells = <2>;
+				interrupts = <GIC_SPI 226 IRQ_TYPE_LEVEL_HIGH>;
+			};
+
+			gpm18: gpm18-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+
+				interrupt-controller;
+				#interrupt-cells = <2>;
+				interrupts = <GIC_SPI 227 IRQ_TYPE_LEVEL_HIGH>;
+			};
+
+			gpm19: gpm19-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+
+				interrupt-controller;
+				#interrupt-cells = <2>;
+				interrupts = <GIC_SPI 228 IRQ_TYPE_LEVEL_HIGH>;
+			};
+
+			gpm20: gpm20-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+			};
+
+			gpm21: gpm21-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+			};
+
+			gpm22: gpm22-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+
+				interrupt-controller;
+				#interrupt-cells = <2>;
+				interrupts = <GIC_SPI 272 IRQ_TYPE_LEVEL_HIGH>;
+			};
+
+			gpm23: gpm23-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+			};
+
+			gpm24: gpm24-gpio-bank {
+				gpio-controller;
+				#gpio-cells = <2>;
+			};
+
+			gpm25: gpm25-gpio-bank {
 				gpio-controller;
 				#gpio-cells = <2>;
 			};
