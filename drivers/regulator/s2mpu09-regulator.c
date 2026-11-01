@@ -5,8 +5,9 @@
  * AP sends register reads and writes as ACPM PMIC commands.
  *
  * Only the LDOs that mainline consumers need are described so far: LDO12-14,
- * the USB PHY supplies (0.85 V, 1.8 V, 3.0 V on the Galaxy A51). The regmap
- * only allows their control registers.
+ * the USB PHY supplies (0.85 V, 1.8 V, 3.0 V on the Galaxy A51), and LDO40/42,
+ * the 3.3 V / 1.8 V supplies of the RT5665 codec on the A51. The regmap only
+ * allows their control registers.
  *
  * Register layout from the downstream s2mpu09 driver: LDOx_CTRL holds the
  * voltage selector in [5:0] and the enable mode in [7:6] (3 = on in normal
@@ -29,6 +30,8 @@
 #define S2MPU09_REG_L12CTRL 0x45
 #define S2MPU09_REG_L13CTRL 0x46
 #define S2MPU09_REG_L14CTRL 0x47
+#define S2MPU09_REG_L40CTRL 0x61
+#define S2MPU09_REG_L42CTRL 0x63
 
 #define S2MPU09_LDO_VSEL_MASK GENMASK(5, 0)
 #define S2MPU09_LDO_N_VOLTAGES (S2MPU09_LDO_VSEL_MASK + 1)
@@ -68,13 +71,14 @@ static int s2mpu09_acpm_reg_write(void *context, unsigned int reg,
 
 static bool s2mpu09_accessible_reg(struct device *dev, unsigned int reg)
 {
-	return reg >= S2MPU09_REG_L12CTRL && reg <= S2MPU09_REG_L14CTRL;
+	return (reg >= S2MPU09_REG_L12CTRL && reg <= S2MPU09_REG_L14CTRL) ||
+	       reg == S2MPU09_REG_L40CTRL || reg == S2MPU09_REG_L42CTRL;
 }
 
 static const struct regmap_config s2mpu09_regmap_config = {
 	.reg_bits = 8,
 	.val_bits = 8,
-	.max_register = S2MPU09_REG_L14CTRL,
+	.max_register = S2MPU09_REG_L42CTRL,
 	.readable_reg = s2mpu09_accessible_reg,
 	.writeable_reg = s2mpu09_accessible_reg,
 	.reg_read = s2mpu09_acpm_reg_read,
@@ -113,9 +117,9 @@ static const struct regulator_ops s2mpu09_ldo_ops = {
 	}
 
 static const struct regulator_desc s2mpu09_regulators[] = {
-	S2MPU09_LDO(12, 700000, 12500),
-	S2MPU09_LDO(13, 700000, 25000),
-	S2MPU09_LDO(14, 1800000, 25000),
+	S2MPU09_LDO(12, 700000, 12500),	 S2MPU09_LDO(13, 700000, 25000),
+	S2MPU09_LDO(14, 1800000, 25000), S2MPU09_LDO(40, 1800000, 25000),
+	S2MPU09_LDO(42, 700000, 25000),
 };
 
 static int s2mpu09_regulator_probe(struct platform_device *pdev)
