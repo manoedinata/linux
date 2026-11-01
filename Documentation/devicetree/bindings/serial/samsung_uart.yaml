@@ -43,6 +43,7 @@ properties:
           - const: samsung,exynos5433-uart
       - items:
           - enum:
+              - samsung,exynos9610-uart
               - samsung,exynosautov9-uart
               - samsung,exynosautov920-uart
           - const: samsung,exynos850-uart
