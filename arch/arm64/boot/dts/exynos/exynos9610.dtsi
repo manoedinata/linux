@@ -420,6 +420,12 @@
 				gpio-controller;
 				#gpio-cells = <2>;
 			};
+
+			uart0_bus: uart0-bus-pins {
+				samsung,pins = "gpq0-3", "gpq0-4";
+				samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
+				samsung,pin-pud = <EXYNOS_PIN_PULL_UP>;
+			};
 		};
 
 		cmu_cmgp: clock-controller@11c00000 {
@@ -1137,6 +1143,220 @@
 			status = "disabled";
 		};
 
+		/*
+		 * PERI USI blocks. SW_CONF registers in SYSREG_PERI at 0x10010000
+		 * (downstream usi@100110xx nodes; base from the PMU-CAL sequences).
+		 */
+		sysreg_peri: syscon@10010000 {
+			compatible = "samsung,exynos9610-sysreg-peri", "syscon";
+			reg = <0x10010000 0x2000>;
+		};
+
+		/* USI_PERI_UART: debug UART (S-BOOT console, jig only) */
+		usi_uart: usi@138200c0 {
+			compatible = "samsung,exynos9610-usi", "samsung,exynos850-usi";
+			reg = <0x138200c0 0x20>;
+			samsung,sysreg = <&sysreg_peri 0x1010>;
+			samsung,mode = <USI_MODE_UART>;
+			#address-cells = <1>;
+			#size-cells = <1>;
+			ranges;
+			clocks = <&cmu_peri CLK_GOUT_BLK_PERI_UID_UART_IPCLKPORT_PCLK>,
+				 <&cmu_peri CLK_GOUT_BLK_PERI_UID_UART_IPCLKPORT_IPCLK>;
+			clock-names = "pclk", "ipclk";
+			status = "disabled";
+
+			serial_0: serial@13820000 {
+				compatible = "samsung,exynos9610-uart", "samsung,exynos850-uart";
+				reg = <0x13820000 0xc0>;
+				interrupts = <GIC_SPI 246 IRQ_TYPE_LEVEL_HIGH>;
+				clocks = <&cmu_peri CLK_GOUT_BLK_PERI_UID_UART_IPCLKPORT_PCLK>,
+					 <&cmu_peri CLK_GOUT_BLK_PERI_UID_UART_IPCLKPORT_IPCLK>;
+				clock-names = "uart", "clk_uart_baud0";
+				pinctrl-names = "default";
+				pinctrl-0 = <&uart0_bus>;
+				status = "disabled";
+			};
+		};
+
+		/* USI_PERI_SPI_0 */
+		usi_spi_0: usi@139000c0 {
+			compatible = "samsung,exynos9610-usi", "samsung,exynos850-usi";
+			reg = <0x139000c0 0x20>;
+			samsung,sysreg = <&sysreg_peri 0x1030>;
+			samsung,mode = <USI_MODE_SPI>;
+			#address-cells = <1>;
+			#size-cells = <1>;
+			ranges;
+			clocks = <&cmu_peri CLK_GOUT_BLK_PERI_UID_SPI_0_IPCLKPORT_PCLK>,
+				 <&cmu_peri CLK_GOUT_BLK_PERI_UID_SPI_0_IPCLKPORT_IPCLK>;
+			clock-names = "pclk", "ipclk";
+			status = "disabled";
+
+			spi_0: spi@13900000 {
+				compatible = "samsung,exynos9610-spi", "samsung,exynos850-spi";
+				reg = <0x13900000 0x30>;
+				interrupts = <GIC_SPI 254 IRQ_TYPE_LEVEL_HIGH>;
+				clocks = <&cmu_peri CLK_GOUT_BLK_PERI_UID_SPI_0_IPCLKPORT_PCLK>,
+					 <&cmu_peri CLK_GOUT_BLK_PERI_UID_SPI_0_IPCLKPORT_IPCLK>;
+				clock-names = "spi", "spi_busclk0";
+				pinctrl-names = "default";
+				pinctrl-0 = <&spi0_bus>;
+				num-cs = <1>;
+				samsung,spi-src-clk = <0>;
+				#address-cells = <1>;
+				#size-cells = <0>;
+				status = "disabled";
+			};
+		};
+
+		/* USI_PERI_SPI_1 */
+		usi_spi_1: usi@139100c0 {
+			compatible = "samsung,exynos9610-usi", "samsung,exynos850-usi";
+			reg = <0x139100c0 0x20>;
+			samsung,sysreg = <&sysreg_peri 0x1034>;
+			samsung,mode = <USI_MODE_SPI>;
+			#address-cells = <1>;
+			#size-cells = <1>;
+			ranges;
+			clocks = <&cmu_peri CLK_GOUT_BLK_PERI_UID_SPI_1_IPCLKPORT_PCLK>,
+				 <&cmu_peri CLK_GOUT_BLK_PERI_UID_SPI_1_IPCLKPORT_IPCLK>;
+			clock-names = "pclk", "ipclk";
+			status = "disabled";
+
+			spi_1: spi@13910000 {
+				compatible = "samsung,exynos9610-spi", "samsung,exynos850-spi";
+				reg = <0x13910000 0x30>;
+				interrupts = <GIC_SPI 255 IRQ_TYPE_LEVEL_HIGH>;
+				clocks = <&cmu_peri CLK_GOUT_BLK_PERI_UID_SPI_1_IPCLKPORT_PCLK>,
+					 <&cmu_peri CLK_GOUT_BLK_PERI_UID_SPI_1_IPCLKPORT_IPCLK>;
+				clock-names = "spi", "spi_busclk0";
+				pinctrl-names = "default";
+				pinctrl-0 = <&spi1_bus>;
+				num-cs = <1>;
+				samsung,spi-src-clk = <0>;
+				#address-cells = <1>;
+				#size-cells = <0>;
+				status = "disabled";
+			};
+		};
+
+		/* USI_PERI_SPI_2 (256-byte FIFO downstream, 64 used) */
+		usi_spi_2: usi@139400c0 {
+			compatible = "samsung,exynos9610-usi", "samsung,exynos850-usi";
+			reg = <0x139400c0 0x20>;
+			samsung,sysreg = <&sysreg_peri 0x1038>;
+			samsung,mode = <USI_MODE_SPI>;
+			#address-cells = <1>;
+			#size-cells = <1>;
+			ranges;
+			clocks = <&cmu_peri CLK_GOUT_BLK_PERI_UID_SPI_2_IPCLKPORT_PCLK>,
+				 <&cmu_peri CLK_GOUT_BLK_PERI_UID_SPI_2_IPCLKPORT_IPCLK>;
+			clock-names = "pclk", "ipclk";
+			status = "disabled";
+
+			spi_2: spi@13940000 {
+				compatible = "samsung,exynos9610-spi", "samsung,exynos850-spi";
+				reg = <0x13940000 0x30>;
+				interrupts = <GIC_SPI 256 IRQ_TYPE_LEVEL_HIGH>;
+				clocks = <&cmu_peri CLK_GOUT_BLK_PERI_UID_SPI_2_IPCLKPORT_PCLK>,
+					 <&cmu_peri CLK_GOUT_BLK_PERI_UID_SPI_2_IPCLKPORT_IPCLK>;
+				clock-names = "spi", "spi_busclk0";
+				pinctrl-names = "default";
+				pinctrl-0 = <&spi2_bus>;
+				num-cs = <1>;
+				samsung,spi-src-clk = <0>;
+				#address-cells = <1>;
+				#size-cells = <0>;
+				status = "disabled";
+			};
+		};
+
+		/* USI_PERI_USI_0: I2C, SPI or UART (board picks samsung,mode) */
+		usi_00: usi@139200c0 {
+			compatible = "samsung,exynos9610-usi", "samsung,exynos850-usi";
+			reg = <0x139200c0 0x20>;
+			samsung,sysreg = <&sysreg_peri 0x103c>;
+			#address-cells = <1>;
+			#size-cells = <1>;
+			ranges;
+			clocks = <&cmu_peri CLK_GOUT_BLK_PERI_UID_USI00_USI_IPCLKPORT_PCLK>,
+				 <&cmu_peri CLK_GOUT_BLK_PERI_UID_USI00_USI_IPCLKPORT_IPCLK>;
+			clock-names = "pclk", "ipclk";
+			status = "disabled";
+
+			hsi2c_16: i2c@13920000 {
+				compatible = "samsung,exynos9610-hsi2c", "samsung,exynosautov9-hsi2c";
+				reg = <0x13920000 0xc0>;
+				interrupts = <GIC_SPI 267 IRQ_TYPE_LEVEL_HIGH>;
+				clocks = <&cmu_peri CLK_GOUT_BLK_PERI_UID_USI00_USI_IPCLKPORT_IPCLK>,
+					 <&cmu_peri CLK_GOUT_BLK_PERI_UID_USI00_USI_IPCLKPORT_PCLK>;
+				clock-names = "hsi2c", "hsi2c_pclk";
+				pinctrl-names = "default";
+				pinctrl-0 = <&usi00_hsi2c_bus>;
+				#address-cells = <1>;
+				#size-cells = <0>;
+				status = "disabled";
+			};
+
+			spi_8: spi@13920000 {
+				compatible = "samsung,exynos9610-spi", "samsung,exynos850-spi";
+				reg = <0x13920000 0x30>;
+				interrupts = <GIC_SPI 267 IRQ_TYPE_LEVEL_HIGH>;
+				clocks = <&cmu_peri CLK_GOUT_BLK_PERI_UID_USI00_USI_IPCLKPORT_PCLK>,
+					 <&cmu_peri CLK_GOUT_BLK_PERI_UID_USI00_USI_IPCLKPORT_IPCLK>;
+				clock-names = "spi", "spi_busclk0";
+				pinctrl-names = "default";
+				pinctrl-0 = <&usi00_spi_bus>;
+				num-cs = <1>;
+				samsung,spi-src-clk = <0>;
+				#address-cells = <1>;
+				#size-cells = <0>;
+				status = "disabled";
+			};
+
+			serial_7: serial@13920000 {
+				compatible = "samsung,exynos9610-uart", "samsung,exynos850-uart";
+				reg = <0x13920000 0xc0>;
+				interrupts = <GIC_SPI 267 IRQ_TYPE_LEVEL_HIGH>;
+				clocks = <&cmu_peri CLK_GOUT_BLK_PERI_UID_USI00_USI_IPCLKPORT_PCLK>,
+					 <&cmu_peri CLK_GOUT_BLK_PERI_UID_USI00_USI_IPCLKPORT_IPCLK>;
+				clock-names = "uart", "clk_uart_baud0";
+				pinctrl-names = "default";
+				pinctrl-0 = <&usi00_uart_bus>;
+				status = "disabled";
+			};
+		};
+
+		/* USI_PERI_USI_0_I2C: dedicated I2C */
+		usi_00_i2c: usi@139300c0 {
+			compatible = "samsung,exynos9610-usi", "samsung,exynos850-usi";
+			reg = <0x139300c0 0x20>;
+			samsung,sysreg = <&sysreg_peri 0x1040>;
+			samsung,mode = <USI_MODE_I2C>;
+			#address-cells = <1>;
+			#size-cells = <1>;
+			ranges;
+			clocks = <&cmu_peri CLK_GOUT_BLK_PERI_UID_USI00_I2C_IPCLKPORT_PCLK>,
+				 <&cmu_peri CLK_GOUT_BLK_PERI_UID_USI00_I2C_IPCLKPORT_IPCLK>;
+			clock-names = "pclk", "ipclk";
+			status = "disabled";
+
+			hsi2c_17: i2c@13930000 {
+				compatible = "samsung,exynos9610-hsi2c", "samsung,exynosautov9-hsi2c";
+				reg = <0x13930000 0xc0>;
+				interrupts = <GIC_SPI 268 IRQ_TYPE_LEVEL_HIGH>;
+				clocks = <&cmu_peri CLK_GOUT_BLK_PERI_UID_USI00_I2C_IPCLKPORT_IPCLK>,
+					 <&cmu_peri CLK_GOUT_BLK_PERI_UID_USI00_I2C_IPCLKPORT_PCLK>;
+				clock-names = "hsi2c", "hsi2c_pclk";
+				pinctrl-names = "default";
+				pinctrl-0 = <&usi00_i2c_bus>;
+				#address-cells = <1>;
+				#size-cells = <0>;
+				status = "disabled";
+			};
+		};
+
 		pinctrl_top: pinctrl@139b0000 {
 			compatible = "samsung,exynos9610-pinctrl";
 			reg = <0x139b0000 0x1000>;
@@ -1241,6 +1461,55 @@
 			i2c6_bus: i2c6-bus-pins {
 				samsung,pins = "gpp1-5", "gpp1-4";
 				samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
+				samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+				samsung,pin-drv = <0>;
+			};
+
+			spi0_bus: spi0-bus-pins {
+				samsung,pins = "gpp2-0", "gpp2-1", "gpp2-2";
+				samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
+				samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+				samsung,pin-drv = <0>;
+			};
+
+			spi1_bus: spi1-bus-pins {
+				samsung,pins = "gpp2-4", "gpp2-5", "gpp2-6";
+				samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
+				samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+				samsung,pin-drv = <0>;
+			};
+
+			spi2_bus: spi2-bus-pins {
+				samsung,pins = "gpc1-4", "gpc1-5", "gpc1-6";
+				samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
+				samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+				samsung,pin-drv = <0>;
+			};
+
+			usi00_hsi2c_bus: usi00-hsi2c-bus-pins {
+				samsung,pins = "gpc1-0", "gpc1-1";
+				samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
+				samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+				samsung,pin-drv = <0>;
+			};
+
+			usi00_spi_bus: usi00-spi-bus-pins {
+				samsung,pins = "gpc1-0", "gpc1-1", "gpc1-2";
+				samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
+				samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+				samsung,pin-drv = <0>;
+			};
+
+			usi00_uart_bus: usi00-uart-bus-pins {
+				samsung,pins = "gpc1-0", "gpc1-1", "gpc1-2", "gpc1-3";
+				samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
+				samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+				samsung,pin-drv = <0>;
+			};
+
+			usi00_i2c_bus: usi00-i2c-bus-pins {
+				samsung,pins = "gpc1-2", "gpc1-3";
+				samsung,pin-function = <EXYNOS_PIN_FUNC_3>;
 				samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
 				samsung,pin-drv = <0>;
 			};

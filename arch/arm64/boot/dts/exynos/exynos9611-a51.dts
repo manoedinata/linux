@@ -22,8 +22,12 @@
 		i2c1 = &i2c_1;
 		i2c3 = &i2c_3;
 		i2c4 = &i2c_4;
+		i2c6 = &i2c_6;
 		i2c13 = &hsi2c_3;
 		i2c16 = &hsi2c_6;
+		i2c26 = &hsi2c_16;
+		i2c27 = &hsi2c_17;
+		serial0 = &serial_0;
 	};
 
 	gpio-keys {
@@ -233,6 +237,26 @@
 				regulator-max-microvolt = <3000000>;
 				regulator-always-on;
 			};
+
+			/*
+			 * RT5665 codec supplies (downstream realtek,regulator_3v3 /
+			 * regulator_1v8). Always on until there is a codec node.
+			 * Without them i2c_6 never goes idle (unpowered codec
+			 * holding the bus is the likely reason, unverified).
+			 */
+			vdd_codec_3v3: LDO40 {
+				regulator-name = "vdd_codec_3v3";
+				regulator-min-microvolt = <3300000>;
+				regulator-max-microvolt = <3300000>;
+				regulator-always-on;
+			};
+
+			vdd_codec_1v8: LDO42 {
+				regulator-name = "vdd_codec_1v8";
+				regulator-min-microvolt = <1800000>;
+				regulator-max-microvolt = <1800000>;
+				regulator-always-on;
+			};
 		};
 	};
 };
@@ -261,6 +285,11 @@
 	status = "okay";
 };
 
+/* RT5665 audio codec @0x1b, supplies LDO40/LDO42 above */
+&i2c_6 {
+	/* 100 kHz default, as downstream */
+	status = "okay";
+};
 
 /* RT5510 speaker amp @0x34 */
 &usi_hsi2c_3 {
@@ -268,6 +297,39 @@
 };
 
 &hsi2c_3 {
+	status = "okay";
+};
+
+/*
+ * Debug UART (S-BOOT console). Only reachable through the MUIC on a UART jig,
+ * so no console= on it.
+ */
+&usi_uart {
+	status = "okay";
+};
+
+&serial_0 {
+	status = "okay";
+};
+
+/* Camera I2C (rear3/rear4 EEPROMs 0x54/0x52 downstream), USI00 in I2C mode */
+&usi_00 {
+	samsung,mode = <USI_MODE_I2C>;
+	status = "okay";
+};
+
+&hsi2c_16 {
+	clock-frequency = <400000>;
+	status = "okay";
+};
+
+/* Camera I2C (rear actuator 0x0c, EEPROM downstream) */
+&usi_00_i2c {
+	status = "okay";
+};
+
+&hsi2c_17 {
+	clock-frequency = <400000>;
 	status = "okay";
 };
 
