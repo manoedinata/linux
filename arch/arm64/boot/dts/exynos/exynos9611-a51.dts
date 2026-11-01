@@ -22,6 +22,8 @@
 		i2c1 = &i2c_1;
 		i2c3 = &i2c_3;
 		i2c4 = &i2c_4;
+		i2c13 = &hsi2c_3;
+		i2c16 = &hsi2c_6;
 	};
 
 	gpio-keys {
@@ -259,6 +261,25 @@
 	status = "okay";
 };
 
+
+/* RT5510 speaker amp @0x34 */
+&usi_hsi2c_3 {
+	status = "okay";
+};
+
+&hsi2c_3 {
+	status = "okay";
+};
+
+/* PN547 NFC @0x2b */
+&usi_hsi2c_6 {
+	status = "okay";
+};
+
+&hsi2c_6 {
+	clock-frequency = <400000>;
+	status = "okay";
+};
 
 &pinctrl_alive {
 	key_voldown: key-voldown-pins {

@@ -9,6 +9,7 @@
 
 #include <dt-bindings/clock/samsung,exynos9610-cmu.h>
 #include <dt-bindings/interrupt-controller/arm-gic.h>
+#include <dt-bindings/soc/samsung,exynos-usi.h>
 #include "exynos-pinctrl.h"
 
 / {
@@ -638,6 +639,381 @@
 			gpm25: gpm25-gpio-bank {
 				gpio-controller;
 				#gpio-cells = <2>;
+			};
+
+			hsi2c2_bus: hsi2c2-bus-pins {
+				samsung,pins = "gpm0-0", "gpm1-0";
+				samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
+				samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+				samsung,pin-drv = <0>;
+			};
+
+			hsi2c3_bus: hsi2c3-bus-pins {
+				samsung,pins = "gpm2-0", "gpm3-0";
+				samsung,pin-function = <EXYNOS_PIN_FUNC_3>;
+				samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+				samsung,pin-drv = <0>;
+			};
+
+			hsi2c4_bus: hsi2c4-bus-pins {
+				samsung,pins = "gpm4-0", "gpm5-0";
+				samsung,pin-function = <EXYNOS_PIN_FUNC_3>;
+				samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+				samsung,pin-drv = <0>;
+			};
+
+			hsi2c5_bus: hsi2c5-bus-pins {
+				samsung,pins = "gpm6-0", "gpm7-0";
+				samsung,pin-function = <EXYNOS_PIN_FUNC_3>;
+				samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+				samsung,pin-drv = <0>;
+			};
+
+			hsi2c6_bus: hsi2c6-bus-pins {
+				samsung,pins = "gpm8-0", "gpm9-0";
+				samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
+				samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+				samsung,pin-drv = <0>;
+			};
+
+			hsi2c7_bus: hsi2c7-bus-pins {
+				samsung,pins = "gpm10-0", "gpm11-0";
+				samsung,pin-function = <EXYNOS_PIN_FUNC_3>;
+				samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+				samsung,pin-drv = <0>;
+			};
+
+			hsi2c8_bus: hsi2c8-bus-pins {
+				samsung,pins = "gpm12-0", "gpm13-0";
+				samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
+				samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+				samsung,pin-drv = <0>;
+			};
+
+			hsi2c9_bus: hsi2c9-bus-pins {
+				samsung,pins = "gpm14-0", "gpm15-0";
+				samsung,pin-function = <EXYNOS_PIN_FUNC_3>;
+				samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+				samsung,pin-drv = <0>;
+			};
+
+			hsi2c10_bus: hsi2c10-bus-pins {
+				samsung,pins = "gpm16-0", "gpm17-0";
+				samsung,pin-function = <EXYNOS_PIN_FUNC_2>;
+				samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+				samsung,pin-drv = <0>;
+			};
+
+			hsi2c11_bus: hsi2c11-bus-pins {
+				samsung,pins = "gpm18-0", "gpm19-0";
+				samsung,pin-function = <EXYNOS_PIN_FUNC_3>;
+				samsung,pin-pud = <EXYNOS_PIN_PULL_NONE>;
+				samsung,pin-drv = <0>;
+			};
+		};
+
+		sysreg_cmgp: syscon@11c10000 {
+			compatible = "samsung,exynos9610-sysreg-cmgp", "syscon";
+			reg = <0x11c10000 0x3000>;
+		};
+
+		/* USI_CMGP00 */
+		usi_hsi2c_2: usi@11d000c0 {
+			compatible = "samsung,exynos9610-usi", "samsung,exynos850-usi";
+			reg = <0x11d000c0 0x20>;
+			samsung,sysreg = <&sysreg_cmgp 0x2000>;
+			samsung,mode = <USI_MODE_I2C>;
+			#address-cells = <1>;
+			#size-cells = <1>;
+			ranges;
+			clocks = <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_USI_CMGP00_IPCLKPORT_PCLK>,
+				 <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_USI_CMGP00_IPCLKPORT_IPCLK>;
+			clock-names = "pclk", "ipclk";
+			status = "disabled";
+
+			hsi2c_2: i2c@11d00000 {
+				compatible = "samsung,exynos9610-hsi2c",
+					     "samsung,exynosautov9-hsi2c";
+				reg = <0x11d00000 0xc0>;
+				interrupts = <GIC_SPI 311 IRQ_TYPE_LEVEL_HIGH>;
+				#address-cells = <1>;
+				#size-cells = <0>;
+				pinctrl-names = "default";
+				pinctrl-0 = <&hsi2c2_bus>;
+				clocks = <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_USI_CMGP00_IPCLKPORT_IPCLK>,
+					 <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_USI_CMGP00_IPCLKPORT_PCLK>;
+				clock-names = "hsi2c", "hsi2c_pclk";
+				status = "disabled";
+			};
+		};
+
+		/* I2C_CMGP00 */
+		usi_hsi2c_3: usi@11d100c0 {
+			compatible = "samsung,exynos9610-usi", "samsung,exynos850-usi";
+			reg = <0x11d100c0 0x20>;
+			samsung,sysreg = <&sysreg_cmgp 0x2004>;
+			samsung,mode = <USI_MODE_I2C>;
+			#address-cells = <1>;
+			#size-cells = <1>;
+			ranges;
+			clocks = <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_I2C_CMGP00_IPCLKPORT_PCLK>,
+				 <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_I2C_CMGP00_IPCLKPORT_IPCLK>;
+			clock-names = "pclk", "ipclk";
+			status = "disabled";
+
+			hsi2c_3: i2c@11d10000 {
+				compatible = "samsung,exynos9610-hsi2c",
+					     "samsung,exynosautov9-hsi2c";
+				reg = <0x11d10000 0xc0>;
+				interrupts = <GIC_SPI 273 IRQ_TYPE_LEVEL_HIGH>;
+				#address-cells = <1>;
+				#size-cells = <0>;
+				pinctrl-names = "default";
+				pinctrl-0 = <&hsi2c3_bus>;
+				clocks = <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_I2C_CMGP00_IPCLKPORT_IPCLK>,
+					 <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_I2C_CMGP00_IPCLKPORT_PCLK>;
+				clock-names = "hsi2c", "hsi2c_pclk";
+				status = "disabled";
+			};
+		};
+
+		/* USI_CMGP01 */
+		usi_hsi2c_4: usi@11d200c0 {
+			compatible = "samsung,exynos9610-usi", "samsung,exynos850-usi";
+			reg = <0x11d200c0 0x20>;
+			samsung,sysreg = <&sysreg_cmgp 0x2010>;
+			samsung,mode = <USI_MODE_I2C>;
+			#address-cells = <1>;
+			#size-cells = <1>;
+			ranges;
+			clocks = <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_USI_CMGP01_IPCLKPORT_PCLK>,
+				 <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_USI_CMGP01_IPCLKPORT_IPCLK>;
+			clock-names = "pclk", "ipclk";
+			status = "disabled";
+
+			hsi2c_4: i2c@11d20000 {
+				compatible = "samsung,exynos9610-hsi2c",
+					     "samsung,exynosautov9-hsi2c";
+				reg = <0x11d20000 0xc0>;
+				interrupts = <GIC_SPI 312 IRQ_TYPE_LEVEL_HIGH>;
+				#address-cells = <1>;
+				#size-cells = <0>;
+				pinctrl-names = "default";
+				pinctrl-0 = <&hsi2c4_bus>;
+				clocks = <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_USI_CMGP01_IPCLKPORT_IPCLK>,
+					 <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_USI_CMGP01_IPCLKPORT_PCLK>;
+				clock-names = "hsi2c", "hsi2c_pclk";
+				status = "disabled";
+			};
+		};
+
+		/* I2C_CMGP01 */
+		usi_hsi2c_5: usi@11d300c0 {
+			compatible = "samsung,exynos9610-usi", "samsung,exynos850-usi";
+			reg = <0x11d300c0 0x20>;
+			samsung,sysreg = <&sysreg_cmgp 0x2014>;
+			samsung,mode = <USI_MODE_I2C>;
+			#address-cells = <1>;
+			#size-cells = <1>;
+			ranges;
+			clocks = <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_I2C_CMGP01_IPCLKPORT_PCLK>,
+				 <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_I2C_CMGP01_IPCLKPORT_IPCLK>;
+			clock-names = "pclk", "ipclk";
+			status = "disabled";
+
+			hsi2c_5: i2c@11d30000 {
+				compatible = "samsung,exynos9610-hsi2c",
+					     "samsung,exynosautov9-hsi2c";
+				reg = <0x11d30000 0xc0>;
+				interrupts = <GIC_SPI 274 IRQ_TYPE_LEVEL_HIGH>;
+				#address-cells = <1>;
+				#size-cells = <0>;
+				pinctrl-names = "default";
+				pinctrl-0 = <&hsi2c5_bus>;
+				clocks = <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_I2C_CMGP01_IPCLKPORT_IPCLK>,
+					 <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_I2C_CMGP01_IPCLKPORT_PCLK>;
+				clock-names = "hsi2c", "hsi2c_pclk";
+				status = "disabled";
+			};
+		};
+
+		/* USI_CMGP02 */
+		usi_hsi2c_6: usi@11d400c0 {
+			compatible = "samsung,exynos9610-usi", "samsung,exynos850-usi";
+			reg = <0x11d400c0 0x20>;
+			samsung,sysreg = <&sysreg_cmgp 0x2020>;
+			samsung,mode = <USI_MODE_I2C>;
+			#address-cells = <1>;
+			#size-cells = <1>;
+			ranges;
+			clocks = <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_USI_CMGP02_IPCLKPORT_PCLK>,
+				 <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_USI_CMGP02_IPCLKPORT_IPCLK>;
+			clock-names = "pclk", "ipclk";
+			status = "disabled";
+
+			hsi2c_6: i2c@11d40000 {
+				compatible = "samsung,exynos9610-hsi2c",
+					     "samsung,exynosautov9-hsi2c";
+				reg = <0x11d40000 0xc0>;
+				interrupts = <GIC_SPI 313 IRQ_TYPE_LEVEL_HIGH>;
+				#address-cells = <1>;
+				#size-cells = <0>;
+				pinctrl-names = "default";
+				pinctrl-0 = <&hsi2c6_bus>;
+				clocks = <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_USI_CMGP02_IPCLKPORT_IPCLK>,
+					 <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_USI_CMGP02_IPCLKPORT_PCLK>;
+				clock-names = "hsi2c", "hsi2c_pclk";
+				status = "disabled";
+			};
+		};
+
+		/* I2C_CMGP02 */
+		usi_hsi2c_7: usi@11d500c0 {
+			compatible = "samsung,exynos9610-usi", "samsung,exynos850-usi";
+			reg = <0x11d500c0 0x20>;
+			samsung,sysreg = <&sysreg_cmgp 0x2024>;
+			samsung,mode = <USI_MODE_I2C>;
+			#address-cells = <1>;
+			#size-cells = <1>;
+			ranges;
+			clocks = <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_I2C_CMGP02_IPCLKPORT_PCLK>,
+				 <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_I2C_CMGP02_IPCLKPORT_IPCLK>;
+			clock-names = "pclk", "ipclk";
+			status = "disabled";
+
+			hsi2c_7: i2c@11d50000 {
+				compatible = "samsung,exynos9610-hsi2c",
+					     "samsung,exynosautov9-hsi2c";
+				reg = <0x11d50000 0xc0>;
+				interrupts = <GIC_SPI 275 IRQ_TYPE_LEVEL_HIGH>;
+				#address-cells = <1>;
+				#size-cells = <0>;
+				pinctrl-names = "default";
+				pinctrl-0 = <&hsi2c7_bus>;
+				clocks = <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_I2C_CMGP02_IPCLKPORT_IPCLK>,
+					 <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_I2C_CMGP02_IPCLKPORT_PCLK>;
+				clock-names = "hsi2c", "hsi2c_pclk";
+				status = "disabled";
+			};
+		};
+
+		/* USI_CMGP03 */
+		usi_hsi2c_8: usi@11d600c0 {
+			compatible = "samsung,exynos9610-usi", "samsung,exynos850-usi";
+			reg = <0x11d600c0 0x20>;
+			samsung,sysreg = <&sysreg_cmgp 0x2030>;
+			samsung,mode = <USI_MODE_I2C>;
+			#address-cells = <1>;
+			#size-cells = <1>;
+			ranges;
+			clocks = <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_USI_CMGP03_IPCLKPORT_PCLK>,
+				 <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_USI_CMGP03_IPCLKPORT_IPCLK>;
+			clock-names = "pclk", "ipclk";
+			status = "disabled";
+
+			hsi2c_8: i2c@11d60000 {
+				compatible = "samsung,exynos9610-hsi2c",
+					     "samsung,exynosautov9-hsi2c";
+				reg = <0x11d60000 0xc0>;
+				interrupts = <GIC_SPI 314 IRQ_TYPE_LEVEL_HIGH>;
+				#address-cells = <1>;
+				#size-cells = <0>;
+				pinctrl-names = "default";
+				pinctrl-0 = <&hsi2c8_bus>;
+				clocks = <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_USI_CMGP03_IPCLKPORT_IPCLK>,
+					 <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_USI_CMGP03_IPCLKPORT_PCLK>;
+				clock-names = "hsi2c", "hsi2c_pclk";
+				status = "disabled";
+			};
+		};
+
+		/* I2C_CMGP03 */
+		usi_hsi2c_9: usi@11d700c0 {
+			compatible = "samsung,exynos9610-usi", "samsung,exynos850-usi";
+			reg = <0x11d700c0 0x20>;
+			samsung,sysreg = <&sysreg_cmgp 0x2034>;
+			samsung,mode = <USI_MODE_I2C>;
+			#address-cells = <1>;
+			#size-cells = <1>;
+			ranges;
+			clocks = <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_I2C_CMGP03_IPCLKPORT_PCLK>,
+				 <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_I2C_CMGP03_IPCLKPORT_IPCLK>;
+			clock-names = "pclk", "ipclk";
+			status = "disabled";
+
+			hsi2c_9: i2c@11d70000 {
+				compatible = "samsung,exynos9610-hsi2c",
+					     "samsung,exynosautov9-hsi2c";
+				reg = <0x11d70000 0xc0>;
+				interrupts = <GIC_SPI 276 IRQ_TYPE_LEVEL_HIGH>;
+				#address-cells = <1>;
+				#size-cells = <0>;
+				pinctrl-names = "default";
+				pinctrl-0 = <&hsi2c9_bus>;
+				clocks = <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_I2C_CMGP03_IPCLKPORT_IPCLK>,
+					 <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_I2C_CMGP03_IPCLKPORT_PCLK>;
+				clock-names = "hsi2c", "hsi2c_pclk";
+				status = "disabled";
+			};
+		};
+
+		/* USI_CMGP04 */
+		usi_hsi2c_10: usi@11d800c0 {
+			compatible = "samsung,exynos9610-usi", "samsung,exynos850-usi";
+			reg = <0x11d800c0 0x20>;
+			samsung,sysreg = <&sysreg_cmgp 0x2040>;
+			samsung,mode = <USI_MODE_I2C>;
+			#address-cells = <1>;
+			#size-cells = <1>;
+			ranges;
+			clocks = <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_USI_CMGP04_IPCLKPORT_PCLK>,
+				 <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_USI_CMGP04_IPCLKPORT_IPCLK>;
+			clock-names = "pclk", "ipclk";
+			status = "disabled";
+
+			hsi2c_10: i2c@11d80000 {
+				compatible = "samsung,exynos9610-hsi2c",
+					     "samsung,exynosautov9-hsi2c";
+				reg = <0x11d80000 0xc0>;
+				interrupts = <GIC_SPI 315 IRQ_TYPE_LEVEL_HIGH>;
+				#address-cells = <1>;
+				#size-cells = <0>;
+				pinctrl-names = "default";
+				pinctrl-0 = <&hsi2c10_bus>;
+				clocks = <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_USI_CMGP04_IPCLKPORT_IPCLK>,
+					 <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_USI_CMGP04_IPCLKPORT_PCLK>;
+				clock-names = "hsi2c", "hsi2c_pclk";
+				status = "disabled";
+			};
+		};
+
+		/* I2C_CMGP04 */
+		usi_hsi2c_11: usi@11d900c0 {
+			compatible = "samsung,exynos9610-usi", "samsung,exynos850-usi";
+			reg = <0x11d900c0 0x20>;
+			samsung,sysreg = <&sysreg_cmgp 0x2044>;
+			samsung,mode = <USI_MODE_I2C>;
+			#address-cells = <1>;
+			#size-cells = <1>;
+			ranges;
+			clocks = <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_I2C_CMGP04_IPCLKPORT_PCLK>,
+				 <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_I2C_CMGP04_IPCLKPORT_IPCLK>;
+			clock-names = "pclk", "ipclk";
+			status = "disabled";
+
+			hsi2c_11: i2c@11d90000 {
+				compatible = "samsung,exynos9610-hsi2c",
+					     "samsung,exynosautov9-hsi2c";
+				reg = <0x11d90000 0xc0>;
+				interrupts = <GIC_SPI 277 IRQ_TYPE_LEVEL_HIGH>;
+				#address-cells = <1>;
+				#size-cells = <0>;
+				pinctrl-names = "default";
+				pinctrl-0 = <&hsi2c11_bus>;
+				clocks = <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_I2C_CMGP04_IPCLKPORT_IPCLK>,
+					 <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_I2C_CMGP04_IPCLKPORT_PCLK>;
+				clock-names = "hsi2c", "hsi2c_pclk";
+				status = "disabled";
 			};
 		};
 
