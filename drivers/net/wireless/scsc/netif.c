@@ -141,7 +141,9 @@ static int slsi_net_open(struct net_device *dev)
 	slsi_check_rf_test_mode();
 
 	err = slsi_start(sdev);
-	if (WARN_ON(err)) {
+	if (err) {
+		/* e.g. no firmware yet: an error for the caller, not a kernel bug */
+		SLSI_NET_ERR(dev, "slsi_start failed: %d\n", err);
 		slsi_wakeunlock(&sdev->wlan_wl);
 		return err;
 	}

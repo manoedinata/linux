@@ -77,8 +77,7 @@ extern uint slsi_sg_host_align_mask;
 	do { \
 		(err) = func; \
 		if ((err) != 0) { \
-			WARN_ON(1); \
-			SLSI_ERR(sdev, "fail at line:%d\n", __LINE__); \
+			SLSI_ERR(sdev, "fail at line:%d, e=%d\n", __LINE__, (err)); \
 			goto label; \
 		} \
 	} while (0)
