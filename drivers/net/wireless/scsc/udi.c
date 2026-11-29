@@ -774,6 +774,7 @@ static bool is_allowed_ip_frame(struct ethhdr *ehdr, u16 signal_id)
 			return true;
 		}
 	}
+		fallthrough;
 	default:
 		break;
 	}
@@ -835,6 +836,7 @@ static int udi_log_event(struct slsi_log_client *log_client, struct sk_buff *skb
 				case ETH_P_IP:
 					if (is_allowed_ip_frame(ehdr, signal_id))
 						goto allow_frame;
+					fallthrough;
 				default:
 					break;
 				}

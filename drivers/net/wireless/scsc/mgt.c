@@ -131,8 +131,8 @@ static ssize_t sysfs_store_macaddr(struct kobject *kobj,
 
 	SLSI_INFO_NODEV("Override WLAN MAC address %s\n", buf);
 
-	/* size of macaddr string */
-	r = sscanf(buf, "%18s", (char *)&sysfs_mac_override);
+	/* "xx:xx:xx:xx:xx:xx" is 17 characters; the buffer also holds the NUL */
+	r = sscanf(buf, "%17s", (char *)&sysfs_mac_override);
 
 	return (r > 0) ? count : 0;
 }
