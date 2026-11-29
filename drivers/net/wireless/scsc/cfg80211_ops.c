@@ -2212,9 +2212,9 @@ static int slsi_start_ap(struct wiphy *wiphy, struct net_device *dev,
 	}
 #endif
 
-	if ((indoor_channel == 1)
+	if (indoor_channel == 1
 #ifdef CONFIG_SCSC_WLAN_WIFI_SHARING
-	|| (wifi_sharing_channel_switched == 1)
+	    || wifi_sharing_channel_switched == 1
 #endif
 	) {
 		slsi_modify_ies_on_channel_switch(dev, settings, ds_params_ie, ht_operation_ie, mgmt, beacon_ie_head_len);
@@ -2301,12 +2301,12 @@ static int slsi_start_ap(struct wiphy *wiphy, struct net_device *dev,
 
 	r = slsi_mlme_start(sdev, dev, dev->dev_addr, settings, wpa_ie_pos, wmm_ie_pos, append_vht_ies);
 
-	if ((indoor_channel == 1)
+	if (indoor_channel == 1
 #ifdef CONFIG_SCSC_WLAN_WIFI_SHARING
-	    || (wifi_sharing_channel_switched == 1)
+	    || wifi_sharing_channel_switched == 1
 #endif
 #ifdef CONFIG_SCSC_WLAN_ACS_ENABLE
-	    || (sdev->acs_channel_switched == true)
+	    || sdev->acs_channel_switched
 #endif
 	)
 		cfg80211_ch_switch_notify(dev, &settings->chandef, 0);
