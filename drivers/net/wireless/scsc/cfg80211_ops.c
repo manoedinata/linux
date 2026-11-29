@@ -1940,10 +1940,21 @@ static int slsi_start_ap(struct wiphy *wiphy, struct net_device *dev,
 	}
 
 	SLSI_MUTEX_LOCK(ndev_vif->vif_mutex);
-	/* Abort any ongoing wlan scan. */
+	/* Abort any ongoing wlan scan. Completing it reads the station's state
+	 * (slsi_scan_update_ssid_map), which needs the station vif's own
+	 * vif_mutex: take it when the AP runs on another vif (STA + AP repeater).
+	 * Same AP -> STA lock order as the WIFI_SHARING code below.
+	 */
 	wlan_dev = slsi_get_netdev(sdev, SLSI_NET_INDEX_WLAN);
-	if (wlan_dev)
+	if (wlan_dev && wlan_dev != dev) {
+		struct netdev_vif *wlan_vif = netdev_priv(wlan_dev);
+
+		SLSI_MUTEX_LOCK(wlan_vif->vif_mutex);
 		slsi_abort_hw_scan(sdev, wlan_dev);
+		SLSI_MUTEX_UNLOCK(wlan_vif->vif_mutex);
+	} else if (wlan_dev) {
+		slsi_abort_hw_scan(sdev, wlan_dev);
+	}
 
 	SLSI_NET_DBG1(dev, SLSI_CFG80211, "AP frequency received: %d\n", settings->chandef.chan->center_freq);
 	mgmt = (struct ieee80211_mgmt *)settings->beacon.head;
