@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+%YAML 1.2
+---
+$id: http://devicetree.org/schemas/power/supply/siliconmitus,sm5713-charger.yaml#
+$schema: http://devicetree.org/meta-schemas/core.yaml#
+
+title: Silicon Mitus SM5713 battery charger
+
+maintainers:
+  - Hendra Manudinata <hendra@manoedinata.com>
+
+description:
+  Switching charger of the SM5713 interface PMIC. The battery node has to give
+  constant-charge-current-max-microamp, constant-charge-voltage-max-microvolt
+  (4.05 V to 4.62 V), charge-term-current-microamp, operating-range-celsius (no
+  charging outside) and alert-celsius (reduced current outside).
+
+allOf:
+  - $ref: power-supply.yaml#
+
+properties:
+  compatible:
+    const: siliconmitus,sm5713-charger
+
+  reg:
+    maxItems: 1
+
+  monitored-battery: true
+
+  power-supplies: true
+
+  io-channels:
+    items:
+      - description: battery temperature
+      - description: charger temperature
+
+  io-channel-names:
+    items:
+      - const: battery
+      - const: charger
+
+required:
+  - compatible
+  - reg
+  - monitored-battery
+  - io-channels
+  - io-channel-names
+
+unevaluatedProperties: false
+
+examples:
+  - |
+    i2c {
+      #address-cells = <1>;
+      #size-cells = <0>;
+
+      charger@49 {
+        compatible = "siliconmitus,sm5713-charger";
+        reg = <0x49>;
+        monitored-battery = <&battery>;
+        power-supplies = <&typec>;
+        io-channels = <&battery_therm>, <&charger_therm>;
+        io-channel-names = "battery", "charger";
+      };
+    };
