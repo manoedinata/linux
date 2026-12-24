@@ -240,6 +240,17 @@ config BATTERY_S2MU005
 
 	  This driver, if built as a module, will be called s2mu005-fuel-gauge.
 
+config BATTERY_SM5713
+	tristate "Silicon Mitus SM5713 fuel gauge driver"
+	depends on I2C && IIO
+	select REGMAP_I2C
+	help
+	  Say Y to enable support for the fuel gauge in the Silicon Mitus
+	  SM5713 interface PMIC, found in Samsung phones such as the
+	  Galaxy A51.
+
+	  This driver, if built as a module, will be called sm5713_battery.
+
 config BATTERY_COLLIE
 	tristate "Sharp SL-5500 (collie) battery"
 	depends on SA1100_COLLIE && MCP_UCB1200
@@ -873,6 +884,18 @@ config CHARGER_S2M
 	  certain Samsung S2M series PMICs, such as the S2MU005. These
 	  devices provide USB power supply information and also required
 	  for USB OTG role switching.
+
+config CHARGER_SM5713
+	tristate "Silicon Mitus SM5713 charger driver"
+	depends on I2C && IIO
+	select REGMAP_I2C
+	help
+	  Say Y to enable support for the switching charger in the Silicon
+	  Mitus SM5713 interface PMIC, found in Samsung phones such as the
+	  Galaxy A51.
+
+	  If built as modules, they will be called sm5713_charger and
+	  sm5713_typec (reads the current a USB Type-C source offers).
 
 config CHARGER_SGM41542
 	tristate "SGM41542 charger driver"
