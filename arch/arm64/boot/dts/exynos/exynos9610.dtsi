@@ -437,6 +437,16 @@
 			clock-names = "oscclk", "bus", "rco";
 		};
 
+		adc: adc@11c30000 {
+			compatible = "samsung,exynos9610-adc";
+			reg = <0x11c30000 0x100>;
+			interrupts = <GIC_SPI 271 IRQ_TYPE_LEVEL_HIGH>;
+			clocks = <&cmu_cmgp CLK_GOUT_BLK_CMGP_UID_ADC_CMGP_IPCLKPORT_PCLK_S0>;
+			clock-names = "adc";
+			#io-channel-cells = <1>;
+			status = "disabled";
+		};
+
 		/*
 		 * The downstream DT names no wakeup IRQ for gpm4/5/10/11/15/20/21/
 		 * 23-25, so they have no interrupts here.

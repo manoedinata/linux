@@ -30,6 +30,20 @@
 		serial0 = &serial_0;
 	};
 
+	/*
+	 * The cell takes 4.35 V, but this keeps it at 4.15 V: gentler on a phone
+	 * that stays plugged in, and what downstream uses when it is warm.
+	 */
+	battery: battery {
+		compatible = "simple-battery";
+		charge-full-design-microamp-hours = <4000000>;
+		constant-charge-current-max-microamp = <2100000>;
+		constant-charge-voltage-max-microvolt = <4150000>;
+		charge-term-current-microamp = <200000>;
+		operating-range-celsius = <5 50>;
+		alert-celsius = <15 41>;
+	};
+
 	gpio-keys {
 		compatible = "gpio-keys";
 		pinctrl-names = "default";
@@ -53,6 +67,109 @@
 			linux,code = <KEY_VOLUMEUP>;
 			gpios = <&gpa1 5 GPIO_ACTIVE_LOW>;
 		};
+	};
+
+	battery_therm: thermal-sensor-battery {
+		compatible = "generic-adc-thermal";
+		#thermal-sensor-cells = <0>;
+		#io-channel-cells = <0>;
+		io-channels = <&adc 1>;
+		io-channel-names = "sensor-channel";
+		/* millidegrees Celsius, mV */
+		temperature-lookup-table = <
+			(-20000) 1588
+			(-15000) 1545
+			(-10000) 1495
+			(-5000) 1432
+			0 1368
+			5000 1285
+			8000 1239
+			10000 1198
+			12000 1159
+			15000 1100
+			20000 1015
+			25000 906
+			30000 795
+			35000 707
+			38000 656
+			40000 607
+			41000 592
+			42000 577
+			43000 562
+			44000 547
+			45000 532
+			46000 516
+			47000 502
+			48000 487
+			49000 473
+			50000 458
+			55000 401
+			60000 345
+			62000 322
+			65000 287
+			70000 253
+			75000 216
+			80000 184
+			85000 160
+			90000 138>;
+	};
+
+	charger_therm: thermal-sensor-charger {
+		compatible = "generic-adc-thermal";
+		#thermal-sensor-cells = <0>;
+		#io-channel-cells = <0>;
+		io-channels = <&adc 3>;
+		io-channel-names = "sensor-channel";
+		/* millidegrees Celsius, mV */
+		temperature-lookup-table = <
+			(-20000) 1566
+			(-15000) 1521
+			(-10000) 1462
+			(-5000) 1401
+			0 1332
+			5000 1246
+			8000 1199
+			10000 1160
+			12000 1123
+			15000 1064
+			20000 978
+			25000 871
+			30000 763
+			35000 673
+			38000 625
+			40000 588
+			42000 561
+			45000 509
+			50000 439
+			55000 375
+			58000 356
+			60000 323
+			62000 301
+			65000 277
+			70000 238
+			75000 203
+			80000 172
+			85000 149
+			90000 127>;
+	};
+
+	thermal-zones {
+		battery-thermal {
+			thermal-sensors = <&battery_therm>;
+		};
+
+		charger-thermal {
+			thermal-sensors = <&charger_therm>;
+		};
+	};
+
+	/* ADC reference: the thermistors are ratiometric, only used as a scale */
+	vdd_adc: regulator-vdd-adc {
+		compatible = "regulator-fixed";
+		regulator-name = "vdd_adc";
+		regulator-min-microvolt = <1800000>;
+		regulator-max-microvolt = <1800000>;
+		regulator-always-on;
 	};
 
 	chosen {
@@ -261,16 +378,44 @@
 	};
 };
 
-/* SM5713 USB-PD @0x33 */
-&i2c_0 {
-	samsung,i2c-max-bus-freq = <400000>;
+&adc {
+	vdd-supply = <&vdd_adc>;
 	status = "okay";
 };
 
-/* SM5713 IF-PMIC: charger/fuel gauge @0x49, MUIC @0x25 */
+/* SM5713 USB Type-C @0x33 */
+&i2c_0 {
+	samsung,i2c-max-bus-freq = <400000>;
+	status = "okay";
+
+	typec: typec@33 {
+		compatible = "siliconmitus,sm5713-typec";
+		reg = <0x33>;
+	};
+};
+
+/* SM5713 IF-PMIC: charger @0x49 (and MUIC @0x25), fuel gauge @0x71 */
 &i2c_1 {
 	samsung,i2c-max-bus-freq = <400000>;
 	status = "okay";
+
+	charger: charger@49 {
+		compatible = "siliconmitus,sm5713-charger";
+		reg = <0x49>;
+		monitored-battery = <&battery>;
+		power-supplies = <&typec>;
+		io-channels = <&battery_therm>, <&charger_therm>;
+		io-channel-names = "battery", "charger";
+	};
+
+	fuel-gauge@71 {
+		compatible = "siliconmitus,sm5713-fuel-gauge";
+		reg = <0x71>;
+		monitored-battery = <&battery>;
+		power-supplies = <&charger>;
+		io-channels = <&battery_therm>;
+		io-channel-names = "temp";
+	};
 };
 
 /* S2MPB03 camera PMIC @0x56 */
